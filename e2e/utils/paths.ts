@@ -38,6 +38,12 @@ export const AUTH_V1_USERVIEWER = path.join(AUTH_DIR, 'v1-userviewer.json');
 export const AUTH_V1_READONLY = path.join(AUTH_DIR, 'v1-readonly.json');
 export const AUTH_V1_CONVERSION = path.join(AUTH_DIR, 'v1-conversion.json');
 
+/**
+ * The disposable org converted by the destructive execution tier (RHCLOUD-52135).
+ * Single-use: once an armed run converts it, the credentials must be repointed at a new org.
+ */
+export const AUTH_V1_OPTIN_TARGET = path.join(AUTH_DIR, 'v1-optin-target.json');
+
 export const AUTH_V2_ORGADMIN = path.join(AUTH_DIR, 'v2-orgadmin.json');
 export const AUTH_V2_USERVIEWER = path.join(AUTH_DIR, 'v2-userviewer.json');
 export const AUTH_V2_READONLY = path.join(AUTH_DIR, 'v2-readonly.json');

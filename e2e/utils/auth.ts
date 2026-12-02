@@ -12,6 +12,7 @@ export type Persona =
   | 'v1-readonly'
   | 'v1-userviewer'
   | 'v1-conversion'
+  | 'v1-optin-target'
   | 'v2-orgadmin'
   | 'v2-readonly'
   | 'v2-userviewer'

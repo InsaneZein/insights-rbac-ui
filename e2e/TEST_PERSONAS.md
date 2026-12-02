@@ -32,6 +32,7 @@ For workspace access, users need explicit `inventory:groups:*` permissions.
 | ------------ | ----------------------- | -------------------- | -------------------- |
 | OrgAdmin     | `rbac:*:*`              | `AUTH_V1_ORGADMIN`      | `AUTH_V2_ORGADMIN`      |
 | ConversionOrgAdmin | `rbac:*:*` (pre-conversion org) | `AUTH_V1_CONVERSION` | —           |
+| OptInTarget 🛑 | `rbac:*:*` (**single-use** disposable org) | `AUTH_V1_OPTIN_TARGET` | —      |
 | UserViewer   | `rbac:principal:read`   | `AUTH_V1_USERVIEWER` | `AUTH_V2_USERVIEWER` |
 | ReadOnlyUser | (none)                  | `AUTH_V1_READONLY`   | `AUTH_V2_READONLY`   |
 | RbacAdmin    | `rbac:*:*` (not org admin)  | —                    | `AUTH_V2_RBACADMIN`  |
@@ -120,6 +121,32 @@ test.describe('Conversion', () => {
 E2E tests: `e2e/journeys/v1/conversion/conversion-banner.spec.ts`,
 `e2e/journeys/v2/conversion/banner-absent.spec.ts` (the already-on-V2 counterpart, which
 uses `AUTH_V2_ORGADMIN`).
+
+---
+
+### OptInTarget 🛑
+
+**Permissions**: `rbac:*:*` — an org admin like any other. What makes this persona dangerous is
+that the suite using it **converts its org permanently**.
+
+**V1 only.** Preview forced OFF, same reasoning as [ConversionOrgAdmin](#conversionorgadmin).
+
+> 🛑 **This org is single-use.** Submitting the conversion wizard converts the tenant; no
+> follow-up action is needed to make it stick. Once converted it can never run the execution
+> tier again, and a second attempt fails confusingly — the banner is simply absent, which reads
+> as a gating bug rather than a spent org.
+>
+> - **Never point this persona at the Tier A standing org.** Converting it would kill the
+>   non-destructive suite as well.
+> - After an armed run: add the spent org id to `e2e/consumed-orgs.json`, commit it, and
+>   repoint the credentials at a freshly provisioned org.
+> - There is **no `.ci` variant** for this persona, deliberately. Per RHCLOUD-52135 this stays
+>   a scheduled manual activity until RHCLOUD-51470 lands.
+
+**Default behaviour is a rehearsal that converts nothing.** The spec is inert unless both
+`E2E_OPTIN_EXECUTE=true` and `E2E_OPTIN_ORG_ID=<id>` are set.
+
+E2E tests: `e2e/journeys/optin-execution/optin-execution.spec.ts`
 
 ---
 

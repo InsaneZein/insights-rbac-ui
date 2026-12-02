@@ -258,6 +258,32 @@ Run with `npm run e2e:conversion`. No seeding required — these are read-only.
 
 ---
 
+## V2 Conversion Opt-In EXECUTION (destructive) 🛑
+
+> 🛑 **The only spec in this repository that converts a tenant, and every org is single-use.**
+> Submitting the wizard converts permanently — no follow-up action makes it stick, it just is.
+> A converted org can never run this suite again.
+>
+> It is **deliberately absent from `e2e:test`**, so no CI run can reach it, and it is inert
+> unless BOTH `E2E_OPTIN_EXECUTE=true` and `E2E_OPTIN_ORG_ID=<id>` are set. Default behaviour
+> is a rehearsal that touches no backend state.
+
+| Scenario | File | Mode | Notes |
+| --- | --- | --- | --- |
+| E1 — org is eligible, unconsumed, and the one named | `optin-execution/optin-execution.spec.ts` | both | Refuses if the org is in `consumed-orgs.json` or disagrees with the authenticated identity |
+| E2 — complete the wizard and submit | same | both | Asserts eligibility precedes the PATCH. The only Submit click in the repo |
+| E3 — decision recorded in the backend | same | **armed only** | The epic's definition of done; nothing to read back in rehearsal |
+| E5 — banner gone on both surfaces | same | both | Rehearsal flips the status response so the shell takes the same V2 branch |
+| E7 — teardown | same | both | Armed: a rejected reset is the *expected* outcome. Rehearsal: proves nothing converted |
+
+**Not covered:** E6 (propagation to a second org member) needs a second user in the same org —
+blocked on RHCLOUD-51470. E4 (success screen) was cut in review; RHCLOUD-52133 covers it
+deterministically and asserting it here would cost an org.
+
+Run with `npm run e2e:optin-execution`. Read the spec header before arming it.
+
+---
+
 ## Data Setup Reference
 
 | Data Type                   | How to Get                                   | When to Use                                |

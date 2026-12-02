@@ -169,6 +169,35 @@ export default defineConfig({
     },
 
     // ═══════════════════════════════════════════════════════════════════════
+    // Conversion Opt-In EXECUTION (destructive — RHCLOUD-52135)
+    //
+    // 🛑 The only project that converts a tenant, and every org is single-use.
+    //
+    // Deliberately absent from `e2e:test`, so no CI run can reach it. Inert unless BOTH
+    // E2E_OPTIN_EXECUTE=true and E2E_OPTIN_ORG_ID=<id> are set; otherwise it rehearses
+    // against intercepted requests and touches no backend state.
+    //
+    // No cache-warmup dependency: that project authenticates as v1-orgadmin, and this tier
+    // must not depend on an unrelated persona being reachable.
+    // ═══════════════════════════════════════════════════════════════════════
+    {
+      name: 'auth-v1-optin-target',
+      testMatch: /auth-v1-optin-target\.setup\.ts/,
+      timeout: 3 * E2E_TIMEOUTS.SETUP_PAGE_LOAD,
+    },
+    {
+      name: 'optin-execution',
+      testMatch: 'journeys/optin-execution/**/*.spec.ts',
+      dependencies: ['auth-v1-optin-target'],
+      // Sequential phases of one run; a second worker would interleave them.
+      workers: 1,
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: path.join(authDir, 'v1-optin-target.json'),
+      },
+    },
+
+    // ═══════════════════════════════════════════════════════════════════════
     // V2 Auth Setup Projects
     // ═══════════════════════════════════════════════════════════════════════
     {

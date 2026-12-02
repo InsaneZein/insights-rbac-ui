@@ -1,0 +1,4 @@
+{
+  "description": "Stage orgs consumed by the destructive opt-in execution tier (RHCLOUD-52135). Every org is single-use: submitting the conversion wizard converts the tenant permanently, so an org listed here can never run that suite again. E1 refuses to start against any org in this list. Armed runs append to it — commit the change.",
+  "orgs": []
+}
